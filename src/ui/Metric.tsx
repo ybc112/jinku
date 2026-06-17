@@ -29,10 +29,10 @@ interface MetricProps {
 
 export function Metric({ label, value, hint, tone = "default", className }: MetricProps) {
   return (
-    <div data-flap-ui="metric" className={cn("rounded-md border p-3", toneClass[tone], className)}>
-      <div className="text-xs font-medium text-[#a9b6c8]">{label}</div>
-      <div className={cn("mt-2 break-words text-xl font-semibold tracking-normal", valueToneClass[tone])}>{value}</div>
-      {hint ? <div className="mt-1 text-xs text-[#d8e2ef]">{hint}</div> : null}
+    <div data-flap-ui="metric" className={cn("rounded-md border p-2.5 sm:p-3", toneClass[tone], className)}>
+      <div className="text-[11px] font-medium leading-4 text-[#a9b6c8] sm:text-xs">{label}</div>
+      <div className={cn("mt-1.5 break-words text-lg font-semibold tracking-normal sm:mt-2 sm:text-xl", valueToneClass[tone])}>{value}</div>
+      {hint ? <div className="mt-1 text-[11px] leading-4 text-[#d8e2ef] sm:text-xs">{hint}</div> : null}
     </div>
   );
 }

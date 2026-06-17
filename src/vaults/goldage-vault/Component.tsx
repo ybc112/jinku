@@ -661,13 +661,13 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
           </Button>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <Metric label={t("labels.goldAgeBalance")} value={formatTokenAmount(snapshot?.tokenBalance, tokenDecimals)} hint={context.tokenSymbol} tone="primary" />
             <Metric label={t("labels.claimedGold")} value={formatTokenAmount(snapshot?.cumulativeClaimedXaut, xautDecimals)} hint={t("units.gold")} tone="success" />
             <Metric label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} hint={context.tokenSymbol} />
             <Metric label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} hint={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} tone="warning" />
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <DetailTile icon={<HandCoins className="h-4 w-4" />} label={t("labels.pendingStakingGold")} value={formatTokenAmount(snapshot?.pendingStakingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
             <DetailTile icon={<Gauge className="h-4 w-4" />} label={t("labels.compoundedGold")} value={formatTokenAmount(position.compoundedXaut, xautDecimals)} detail={t("hints.bookCompound")} tone="primary" />
             <DetailTile label={t("labels.bookPrincipal")} value={formatTokenAmount(position.bookPrincipal, tokenDecimals)} detail={context.tokenSymbol} />
@@ -682,7 +682,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
             <CardTitle>{t("sections.realtime")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <DetailTile label={t("labels.realtimePool")} value={formatTokenAmount(snapshot?.realtimePoolXaut, xautDecimals)} detail={t("units.gold")} />
               <DetailTile label={t("labels.myRealtimeGold")} value={formatTokenAmount(snapshot?.realtimePendingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
               <DetailTile label={t("labels.realtime24h")} value={formatTokenAmount(snapshot?.realtimeXautLast24h, xautDecimals)} detail={t("units.gold")} />
@@ -698,7 +698,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
             <CardTitle>{t("sections.stakingDividend")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <DetailTile label={t("labels.stakingPool")} value={formatTokenAmount(snapshot?.stakingPoolXaut, xautDecimals)} detail={t("units.gold")} />
               <DetailTile label={t("labels.myStakeShare")} value={formatPercentBps(userStakeShareBps)} detail={t("hints.effectiveShare")} tone="primary" />
               <DetailTile label={t("labels.myStakingDividend")} value={formatTokenAmount(snapshot?.pendingStakingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
@@ -726,7 +726,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
             </Alert>
           ) : null}
           <div className="grid gap-3 lg:grid-cols-[0.95fr_1.05fr]">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-2 xl:grid-cols-2">
               <ActionTile
                 icon={<BadgeCheck className="h-4 w-4" />}
                 title={t("actions.burnStakePass")}
@@ -793,7 +793,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
                       </Button>
                     ))}
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <DetailTile label={t("labels.minimumStake")} value={formatTokenAmount(snapshot?.minimumStakeAmount, tokenDecimals)} detail={context.tokenSymbol} />
                     <DetailTile label={t("labels.allowance")} value={formatTokenAmount(snapshot?.allowance, tokenDecimals)} detail={stakeNeedsApproval ? t("states.approvalNeeded") : t("states.approvalReady")} tone={stakeNeedsApproval ? "warning" : "success"} />
                   </div>
@@ -808,11 +808,13 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
                 </div>
 
                 <div className="space-y-3">
-                  <DetailTile label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} detail={context.tokenSymbol} />
-                  <DetailTile icon={<Timer className="h-4 w-4" />} label={t("labels.stakingDays")} value={position.startedAt > 0n ? String(Math.floor((Math.floor(now / 1000) - Number(position.startedAt)) / 86400)) : "0"} detail={t("units.days")} />
-                  <DetailTile label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} tone="warning" />
-                  <DetailTile label={t("labels.nextWeightCountdown")} value={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} />
-                  <DetailTile icon={<LockKeyhole className="h-4 w-4" />} label={t("labels.noPenaltyCountdown")} value={formatDuration(secondsUntilNoPenalty, t)} detail={formatPercentBps(snapshot?.earlyUnlockPenaltyBps)} tone={secondsUntilNoPenalty > 0 ? "warning" : "success"} />
+                  <div className="grid grid-cols-2 gap-2">
+                    <DetailTile label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} detail={context.tokenSymbol} />
+                    <DetailTile icon={<Timer className="h-4 w-4" />} label={t("labels.stakingDays")} value={position.startedAt > 0n ? String(Math.floor((Math.floor(now / 1000) - Number(position.startedAt)) / 86400)) : "0"} detail={t("units.days")} />
+                    <DetailTile label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} tone="warning" />
+                    <DetailTile label={t("labels.nextWeightCountdown")} value={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} />
+                    <DetailTile className="col-span-2" icon={<LockKeyhole className="h-4 w-4" />} label={t("labels.noPenaltyCountdown")} value={formatDuration(secondsUntilNoPenalty, t)} detail={formatPercentBps(snapshot?.earlyUnlockPenaltyBps)} tone={secondsUntilNoPenalty > 0 ? "warning" : "success"} />
+                  </div>
                   <TxButton
                     className="w-full"
                     idleLabel={t("actions.unlock")}
@@ -892,14 +894,22 @@ function ActionTile({
   onClick: () => void;
 }) {
   return (
-    <div className="rounded-md border border-white/10 bg-black/20 p-3">
-      <div className="flex items-start gap-2 text-sm font-semibold leading-5 text-white">
-        <span className="text-[#f0b90b]">{icon}</span>
-        <span className="min-w-0 break-words">{title}</span>
+    <div data-flap-action-tile="true" className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-md border border-white/10 bg-black/20 p-2.5 sm:block sm:p-3">
+      <div className="min-w-0">
+        <div className="flex items-start gap-2 text-sm font-semibold leading-5 text-white">
+          <span className="shrink-0 text-[#f0b90b]">{icon}</span>
+          <span className="min-w-0 break-words">{title}</span>
+        </div>
+        <div className="mt-1 break-words text-base font-semibold text-white sm:mt-2 sm:text-xl">{detail}</div>
+        <div className="mt-1 max-h-10 overflow-hidden text-[11px] leading-5 text-[#8d9caf] sm:min-h-10 sm:text-xs">{hint}</div>
       </div>
-      <div className="mt-2 break-words text-xl font-semibold text-white">{detail}</div>
-      <div className="mt-1 min-h-10 text-xs leading-5 text-[#8d9caf]">{hint}</div>
-      <TxButton className="mt-3 w-full" idleLabel={buttonLabel} state={state} disabled={disabled} onClick={onClick} />
+      <TxButton
+        className="h-auto min-h-9 w-28 shrink-0 whitespace-normal px-2 py-1 text-[11px] leading-tight sm:mt-3 sm:w-full sm:text-xs"
+        idleLabel={buttonLabel}
+        state={state}
+        disabled={disabled}
+        onClick={onClick}
+      />
     </div>
   );
 }
