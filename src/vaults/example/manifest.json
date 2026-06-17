@@ -1,0 +1,19 @@
+{
+  "artifactId": "vaultui_example_01KS8CE549XPP94SAV6JXXNEHN",
+  "name": "Example Reward Vault UI",
+  "match": {
+    "bindings": [
+      {
+        "chainId": 56,
+        "vaultAddresses": ["0x3000000000000000000000000000000000000003"],
+        "tokenAddresses": ["0x55d398326f99059fF775485246999027B3197955"]
+      },
+      {
+        "chainId": 97,
+        "vaultAddresses": ["0x3000000000000000000000000000000000000003"],
+        "tokenAddresses": ["0xae13d989dac2f0debff460ac112a837c89baa7cd"]
+      }
+    ]
+  },
+  "i18n": ["en", "zh"]
+}

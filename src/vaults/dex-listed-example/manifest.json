@@ -1,0 +1,14 @@
+{
+  "artifactId": "vaultui_dex-listed-example_01KS9W7WZY8AJCRT9GTT7CWG16",
+  "name": "DEX-Listed Example Vault UI",
+  "match": {
+    "bindings": [
+      {
+        "chainId": 56,
+        "vaultAddresses": ["0x3000000000000000000000000000000000000003"],
+        "tokenAddresses": ["0x55d398326f99059fF775485246999027B3197955"]
+      }
+    ]
+  },
+  "i18n": ["en", "zh"]
+}

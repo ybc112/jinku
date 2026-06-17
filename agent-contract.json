@@ -1,0 +1,699 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "flap-vault-ui-template-agent-contract",
+  "version": 24,
+  "entrypoint": "docs/ai-agent.md",
+  "entrypoints": {
+    "canonical": [
+      "agent-contract.json",
+      "AGENTS.md",
+      "docs/ai-agent.md",
+      "docs/agent-entrypoints.md",
+      "docs/ui-pattern-snippets.md",
+      "skills/flap-vault-ui-generator/SKILL.md"
+    ],
+    "codex": "AGENTS.md",
+    "claudeCode": "CLAUDE.md",
+    "cursor": ".cursor/rules/flap-vault-ui.mdc",
+    "legacyCursor": ".cursorrules",
+    "windsurf": ".windsurfrules",
+    "copilot": ".github/copilot-instructions.md",
+    "gemini": "GEMINI.md",
+    "generic": ["README.md", "docs/ai-copy-pack.md", "docs/ai-agent.md", "docs/agent-entrypoints.md", "docs/ui-pattern-snippets.md"],
+    "index": "docs/agent-entrypoints.md"
+  },
+  "packageManager": "yarn",
+  "uiPatternReference": {
+    "path": "docs/ui-pattern-snippets.md",
+    "rule": "Read before implementing Component.tsx. Use snippets as sanitized layout and state-flow references only; do not copy private Flap source code, private names, addresses, endpoints, or constants."
+  },
+  "uiImplementationChecklist": {
+    "selectedPatternRequired": true,
+    "actionAvailabilityStages": ["internal-market", "dex-listed", "both", "read-only"],
+    "requiredDecisions": [
+      "selectedPattern",
+      "shellBoundary",
+      "actionAvailabilityStage",
+      "marketPhaseHandling",
+      "primaryReads",
+      "primaryWrites",
+      "approvalSpender",
+      "refetchPoints",
+      "emptyStates",
+      "riskPosture",
+      "riskStatusHandling"
+    ],
+    "actionVisibilityRule": "Do not silently hide supported actions. If an action is stage-gated or unavailable, render the section with a clear disabled/unavailable state.",
+    "visualAssetRule": "Prefer CSS/HTML card shapes and approved icon libraries over ad hoc SVG. In this template, lucide-react is the approved icon package import; search the official Lucide icon library first at https://lucide.dev/icons/ (main site: https://lucide.dev/). Use FontAwesome only in host repositories or runtimes that explicitly include and allow it."
+  },
+  "hostRuntime": {
+    "tokenMetadataSource": ["context.tokenImageUrl", "context.tokenName", "context.tokenSymbol"],
+    "tokenMetadataPreviewCapability": "The template preview shell first asks the same-origin host proxy for token presentation data, then falls back to public SDK ERC20 symbol() and name() reads from the preview tokenAddress. The mocked /logo.png image is reserved for the neutral preview fixture unless tokenImageUrl is explicitly overridden.",
+    "shellOwnedUi": [
+      "Flap header and wallet connect",
+      "token breadcrumb, image, symbol/name, CA, copy, explorer link",
+      "close control",
+      "Vault Information heading/frame",
+      "page width and invalid-token fallback",
+      "shared host summary/header block when the host surface already renders one"
+    ],
+    "shellBoundaryRule": "Implement only the Vault-specific business UI below the host shell/frame. Do not rebuild token header, breadcrumb, close control, or duplicate a host-provided top summary/hero block inside Component.tsx.",
+    "vaultBannerRule": "Do not default to VaultBanner. Use a component-owned summary/banner only when the target host surface truly lacks a standard shared summary block.",
+    "marketPhaseSource": "context.host.marketPhase",
+    "marketPhaseValues": ["unknown", "internal-market", "dex-listed"],
+    "templatePreviewCapability": "The right-side preview panel in this template provides a token phase self-test API that can override the local preview host context used by context.host.marketPhase. The panel exposes Real to restore the live host phase and internal-market / dex-listed as explicit local overrides; unknown remains a runtime value rather than a primary tab. On supported preview chains, chainId + tokenAddress is the default source of truth: the preview host uses the public SDK chain-read path to read Portal token state and, when available, matching helper/VaultPortal data. If the live factory or Vault target does not match manifest.match.bindings for the active chain, preview marks the token unavailable and does not render the Vault component. Use marketPhase, isListed, status, or tokenStatusCode only when lifecycle override is intentional.",
+    "marketPhaseRule": "The template preview host and production Flap host derive marketPhase from Portal token state: existing tokens with tokenInfo.status < 2 are internal-market; existing tokens with tokenInfo.status >= 2 are dex-listed; missing token info is unknown. In preview, taxInfo=1 is only a fixture seed when no real chain host data is available or when an explicit override is desired.",
+    "actionAvailabilityHelper": "isActionAvailableForPhase(stage, context.host?.marketPhase ?? \"unknown\")",
+    "riskStatusSource": "readTaxVaultHostContext(context.host).vaultInfo.riskLevel or readTaxVaultHostContext(context.host).taxInfo.vaultInfo.riskLevel",
+    "riskStatusRule": "Every onboarded Vault UI must read and visibly render the current contract risk status from host Vault/TaxInfo context. The risk status must be placed within the first three visible Vault-specific business rows/blocks and before any preview, hero, banner, showcase, media, chart, or large visual block. If the risk level is unavailable, render a prominent warning/danger message that risk-status integration is required. Do not hardcode or unconditionally render Low risk / 低风险 labels, badges, summaries, or reassuring copy; a low-risk label may appear only when selected from the host-derived riskLevel === 1 branch. vault:check blocks Component.tsx files that do not reference host riskLevel and a visible UI primitive, blocks risk status placed too low or after large visuals, and blocks manual low-risk labels that are not derived from host riskLevel.",
+    "backwardsCompatibleListedFlag": "context.host.isListed",
+    "wrongNetworkCapability": "sdk.wallet exposes isWrongNetwork, requiredChainId, requiredChainLabel, canSwitchChain, isSwitchingChain, and switchChain() so write-capable Vault UIs can render a switch-network state before attempting writes."
+  },
+  "vaultPackage": {
+    "rootPattern": "src/vaults/{folder-name}",
+    "folderNameRule": "The Vault folder name is the source folder and preview route. User-facing docs and outputs should call it folder name. Use 3-64 characters of lowercase kebab-case: /^[a-z0-9]+(-[a-z0-9]+)*$/.",
+    "previewRegistrationRule": "Local preview uses src/vaults/index.ts as a static module map. vault:scaffold registers the folder automatically. If the four files already exist, run yarn vault:register {folder-name}; do not hand-edit registration unless the script cannot parse the index file.",
+    "requiredFiles": ["Component.tsx", "manifest.json", "VaultABI.ts", "i18n.json"],
+    "allowedFiles": ["Component.tsx", "manifest.json", "VaultABI.ts", "i18n.json"],
+    "registrationFile": "src/vaults/index.ts"
+  },
+  "allowedImports": {
+    "localRelative": ["./VaultABI"],
+    "packagePrefixes": ["react", "viem", "decimal.js", "lucide-react"],
+    "sharedRuntimeModules": ["@/src/sdk", "@/src/ui"],
+    "sharedRuntimeOnlyRule": "Do not introduce any additional SDK package or SDK-like runtime wrapper. Vault source may use only exact imports from the shared @/src/sdk and @/src/ui barrel surfaces plus the explicit default allowlist; deep imports such as @/src/sdk/format or @/src/ui/Button are not allowed.",
+    "iconImportRule": "Use lucide-react for standard icons in this template and choose icon names from the official Lucide library: https://lucide.dev/icons/. FontAwesome is not part of this template allowlist unless the host/runtime explicitly adds the dependency and allowlist entry.",
+    "standardAbiExports": {
+      "@/src/sdk": ["erc20Abi", "standardErc20Abi"]
+    }
+  },
+  "forbiddenImports": [
+    "wagmi",
+    "@wagmi/core",
+    "@rainbow-me/rainbowkit",
+    "ethers",
+    "axios",
+    "next/image",
+    "next/script",
+    "framer-motion",
+    "recharts"
+  ],
+  "manifest": {
+    "allowedTopLevelFields": ["artifactId", "name", "match", "i18n", "endpoints", "externalFrames"],
+    "requiredTopLevelFields": ["artifactId", "name", "match", "i18n"],
+    "artifactIdRule": "artifactId is the unique artifact identity and must match vaultui_<folder-name>_<26-char ULID>. It is validated against the Vault folder name and must be unique across src/vaults/*/manifest.json.",
+    "allowedMatchFields": ["bindings"],
+    "bindingsRule": "match.bindings is a non-empty array of unique runtime targets. Each entry must declare chainId plus either a non-zero, non-placeholder factoryAddress for factory-scoped UI, exactly one non-zero, non-placeholder vaultAddresses entry for Vault-scoped UI without a factory, or one or more non-zero, non-placeholder tokenAddresses entries for token-scoped UI without a factory. A zero factoryAddress or reserved template placeholder address is invalid; omit factoryAddress for no-factory mode. Every manifest must include at least one real deployed ERC20 tokenAddresses entry under a binding as its manifest-declared Workbench/vault:e2e test token source. Preview/runtime should prefer exact chainId + factoryAddress, chainId + vaultAddress (+ optional tokenAddress), or chainId + tokenAddress matches, treat partial hints as valid only when unambiguous, and use the first binding as a preview default only when the route provides no runtime hints.",
+    "tokenAddressRule": "Do not declare global tokenAddresses, restrictTokenAddresses, or caPolicy in manifest.json. Declare at least one real deployed ERC20 test token in any match.bindings[].tokenAddresses entry so vault:check and Workbench can verify E2E/package proof without relying on local-only vault:e2e --token overrides. In no-factory mode tokenAddresses may also be the binding target and may contain multiple token addresses.",
+    "vaultAddressRule": "Declare vaultAddresses inside a match.bindings entry. It is optional for factory-scoped and token-scoped bindings, but if provided without factoryAddress it must contain exactly one non-zero Vault address.",
+    "externalContractRule": "Declare fixed non-token/non-vault/non-factory contract targets inside match.bindings[].externalContracts with {address, label}. vault:check blocks contract interactions with fixed addresses outside runtime context, factoryAddress, tokenAddresses, vaultAddresses, or externalContracts.",
+    "disallowedTopLevelFields": ["id", "owner", "version", "sdkVersion", "actions", "oracles", "media", "fallback", "contracts", "chainIds", "restrictTokenAddresses", "tokenAddresses", "caPolicy"],
+    "localeRule": "manifest.i18n entries must be locale strings with at least two characters. Only locales declared by manifest.i18n are required and compared.",
+    "oracleRule": "Do not declare oracle config in manifest.json. sdk.readOracle usage is blocked unless the oracle id is already provisioned by built-in runtime defaults or FLAP_RUNTIME_ORACLE_REGISTRY. vault:check prints oracle id, endpoint/provisioning details, allowed/fixed params, and source file location in review.oracles[] for Workbench human review.",
+    "endpointRule": "Avoid endpoints. Non-oracle fetch targets must be static absolute HTTPS URLs without username/password credentials and declared in manifest.endpoints as a single URL string or an array of URL strings for review. Dynamic, relative, HTTP, credentialed, undeclared, aliased, destructured, or computed browser-global fetch targets are blocked.",
+    "externalFrameRule": "Avoid external frames. If a display-only market chart is unavoidable, declare at most one entry in manifest.externalFrames with id, provider, src, and title. Providers are limited to tradingview, dexscreener, and coingecko-terminal. src must be a complete static HTTPS provider URL with a fixed non-empty query string, no credentials, and no hash. Component code may render at most one ReviewedFrame from @/src/ui with static string literal frameId, provider, src, and title props that exactly match the manifest declaration. Do not build iframe URLs dynamically or use srcDoc.",
+    "externalFrameReviewOutputRule": "vault:check must print the valid external frame src in the manual-review/external-frame warning and in review.externalFrames[] so Workbench can display the exact iframe src value for human review.",
+    "externalEndpointReviewOutputRule": "vault:check must print declared and used external endpoint URLs in review.externalEndpoints[] with URL, origin, path, query params, manifest field or source location, and severity so Workbench can display the exact data dependency for human review.",
+    "navigationRule": "Component-owned navigation should stay on the active chain explorer only. Do not send users to arbitrary websites from a Vault package.",
+    "metadataWhitelistRule": "If an NFT metadata base URL or another reviewed non-oracle host must be fetched directly, declare that base URL in manifest.endpoints. Internal Oracle hosts should normally stay behind sdk.readOracle(...) and host/runtime provisioning rather than raw URL literals."
+  },
+  "securityBoundaries": {
+    "contractInteractionRule": "Contract reads, writes, event watches, log/filter calls, and gas estimates must stay on context.vaultAddress, context.tokenAddress, context.factoryAddress, runtime payment/quote/dividend tokens, token/NFT addresses derived from Vault reads, or fixed addresses declared under match.bindings[].externalContracts. Do not interact with routers, bridges, aggregators, or unrelated app contracts from a Vault package.",
+    "linkRule": "Hardcoded external navigation is phishing-sensitive. Only chain explorer destinations are allowed directly from component source. Other hosts must go through manifest endpoint review for data fetches, not user-facing navigation.",
+    "externalFrameBoundaryRule": "ReviewedFrame is the only iframe path and may be used at most once per Vault UI. External frames are display-only review candidates and must not connect wallets, drive quotes, route trades, influence risk/settlement, receive postMessage data, or replace SDK/on-chain/oracle reads.",
+    "canvasRule": "Canvas is allowed only as a component-scoped business visualization inside the Vault body. Use a React ref with local or SDK/host-derived data, keep required host risk status before large canvas visuals, and do not turn the package into a free-form whiteboard/editor or rely on browser-global DOM queries, workers, direct browser network/media APIs, or external assets.",
+    "inlineSvgRule": "Handwritten inline SVG JSX is allowed only for static pure graphic nodes: svg, g, defs, path, circle, rect, line, polyline, polygon, ellipse, linearGradient, radialGradient, stop, clipPath, mask, title, and desc. It must not use script, event attributes, foreignObject, image, use, external URLs, non-local url(...), style url()/@import, href/src except static local fragments, or spread attributes.",
+    "workbenchParityRule": "The template checker is intentionally a Workbench-intake safety-floor superset: it must block symlinks, CommonJS require, dynamic imports, credentialed endpoints, unsafe fetch targets, browser-global aliasing/destructuring/computed access, direct browser-global member access except safe window timers and reviewed explorer-only window.open, injected wallet providers, wallet RPC request/send/signing/transaction methods, wallet-client signing utilities, direct browser network/media APIs, browser storage/cookie/cache APIs, navigation/history APIs, Worker/ServiceWorker APIs, script injection APIs such as document.write/writeln and document.open/close, unsafe inline SVG JSX, raw iframe/srcDoc usage outside ReviewedFrame, cross-context messaging APIs including postMessage listeners and EIP-6963 provider discovery, and browser permission APIs before packaging."
+  },
+  "commands": {
+    "install": "yarn",
+    "freshness": "node scripts/check-template-fresh.mjs",
+    "scaffold": "yarn vault:scaffold {folder-name} --name \"My Vault UI\" --chain 56 --factory 0xFactoryAddressRequired --token 0xTokenAddressRequired --locales en,zh",
+    "scaffoldSingleVault": "yarn vault:scaffold {folder-name} --name \"My Vault UI\" --chain 56 --vault 0xVaultAddressRequired --token 0xTokenAddressRequired --locales en,zh",
+    "aiContext": "yarn vault:ai-context [example-folder] --out vault-ai-context.md",
+    "installPlaywrightChromium": "yarn playwright install chromium",
+    "register": "yarn vault:register {folder-name}",
+    "unregister": "yarn vault:register {folder-name} --remove",
+    "preview": "yarn dev",
+    "check": "yarn vault:check {folder-name}",
+    "checkSelftest": "yarn vault:check:selftest",
+    "e2e": "yarn vault:e2e {folder-name}",
+    "package": "yarn vault:package {folder-name}",
+    "verifyPackage": "yarn vault:verify-package dist/{folder-name}.zip",
+    "runtimePackage": "yarn runtime:package",
+    "runtimeVerifyPackage": "yarn runtime:verify-package",
+    "previewSmoke": "yarn preview:smoke",
+    "previewSmokeReal": "yarn preview:smoke:real",
+    "ci": "yarn ci",
+    "lint": "yarn lint",
+    "typecheck": "yarn typecheck",
+    "build": "yarn build"
+  },
+  "errorOutput": {
+    "format": "json",
+    "requiredFields": ["ok", "code", "error", "fixHint", "agent"],
+    "agentFields": ["verdict", "nextActions"],
+    "rule": "Agents must parse command failures, fix agent.nextActions, and avoid retrying the same command without changes."
+  },
+  "checkerWarnings": {
+    "manual-review/action-stage-gating": "Component has a write path but no marketPhase or isActionAvailableForPhase usage. Add explicit internal-market / DEX-listed button gating and visible unavailable-state copy.",
+    "risk-status/missing-host-risk-state": "Component does not visibly render the current contract risk status from host Vault/TaxInfo context. Add riskLevel handling and a prominent unavailable-risk warning.",
+    "risk-status/not-prominent-placement": "Component renders host risk status too low in the Vault business UI or after a large visual block. Move it within the first three visible Vault-specific business rows/blocks and before any preview, hero, banner, showcase, media, chart, or large visual block.",
+    "risk-status/manual-low-risk-label": "Component renders Low risk / 低风险 copy without selecting it from host riskLevel === 1. Remove the manual label or map the host-derived risk level explicitly."
+  },
+  "errorCodes": {
+    "template-freshness/npm-outdated": {
+      "severity": "blocking",
+      "fixAction": "Update this checkout so package.json version is at least the npm latest @flapsdk/vault-runtime version before running vault:check, build, runtime:package, or vault:package."
+    },
+    "template-freshness/npm-fetch-failed": {
+      "severity": "blocking",
+      "fixAction": "Fix npm registry or network access so the latest @flapsdk/vault-runtime version can be verified."
+    },
+    "template-freshness/invalid-version": {
+      "severity": "blocking",
+      "fixAction": "Use valid semver versions in package.json and the published @flapsdk/vault-runtime package."
+    },
+    "template-freshness/npm-git-head-mismatch": {
+      "severity": "blocking",
+      "fixAction": "Update this source checkout so its git history contains the npm latest @flapsdk/vault-runtime published commit."
+    },
+    "template-freshness/behind": {
+      "severity": "blocking",
+      "fixAction": "Run git pull --ff-only so this checkout exactly matches latest origin/main before running vault:check, build, runtime:package, or vault:package."
+    },
+    "template-freshness/diverged": {
+      "severity": "blocking",
+      "fixAction": "Switch, reset, rebase, or merge so this checkout exactly matches the official origin/main head before running vault:check, build, runtime:package, or vault:package."
+    },
+    "template-freshness/ahead": {
+      "severity": "blocking",
+      "fixAction": "Run validation and packaging from latest origin/main exactly; push and merge local template changes to origin/main or switch/reset this checkout to origin/main first."
+    },
+    "template-freshness/fetch-failed": {
+      "severity": "blocking",
+      "fixAction": "Fix git or network access so the official template ref can be fetched before running validation or packaging."
+    },
+    "template-freshness/ref-missing": {
+      "severity": "blocking",
+      "fixAction": "Run from a checkout that tracks origin/main, or set the official template freshness ref."
+    },
+    "template-freshness/not-git-repo": {
+      "severity": "blocking",
+      "fixAction": "Run validation and packaging from the official flap-vault-ui-template git checkout."
+    },
+    "template-freshness/git-head-unverified": {
+      "severity": "blocking",
+      "fixAction": "Run from a valid flap-vault-ui-template git checkout so the npm latest published commit can be verified."
+    },
+    "template-freshness/package-json-unreadable": {
+      "severity": "blocking",
+      "fixAction": "Run the command from the flap-vault-ui-template repository root with a readable package.json."
+    },
+    "package/runtime-git-head-missing": {
+      "severity": "blocking",
+      "fixAction": "Publish the runtime package from git so npm exposes gitHead provenance, then regenerate the source package."
+    },
+    "package/e2e-report-missing": {
+      "severity": "blocking",
+      "fixAction": "Run yarn vault:e2e {folder-name} to generate dist/e2e/{folder-name}/qa-report.json before packaging."
+    },
+    "package/e2e-report-invalid": {
+      "severity": "blocking",
+      "fixAction": "Fix the E2E report issues, rerun yarn vault:e2e {folder-name}, then regenerate the source package."
+    },
+    "package-verify/missing-runtime-git-head": {
+      "severity": "blocking",
+      "fixAction": "Regenerate the source package with a current yarn vault:package script that records runtimePackageGitHead."
+    },
+    "vault-e2e/playwright-browser-missing": {
+      "severity": "blocking",
+      "fixAction": "Run yarn playwright install chromium, then rerun yarn vault:e2e {folder-name}. In Linux CI, install with npx playwright install --with-deps chromium."
+    },
+    "vault-e2e/dev-server-command-missing": {
+      "severity": "blocking",
+      "fixAction": "Install Yarn and ensure it is available on PATH. On Windows, vault:e2e starts the preview server with yarn.cmd."
+    },
+    "vault-e2e/browser-launch-failed": {
+      "severity": "blocking",
+      "fixAction": "Fix the local Playwright/Chromium installation, then rerun yarn vault:e2e {folder-name}."
+    },
+    "preview-registration/missing-vault-module": {
+      "severity": "blocking",
+      "fixAction": "Run yarn vault:register {folder-name} to add the local preview mapping to src/vaults/index.ts."
+    },
+    "manifest/missing-artifact-id": {
+      "severity": "blocking",
+      "fixAction": "Add artifactId to manifest.json. Format: vaultui_<folder-name>_<26-char ULID>. Use vault:scaffold to generate it automatically."
+    },
+    "manifest/invalid-artifact-id": {
+      "severity": "blocking",
+      "fixAction": "artifactId must match vaultui_<folder-name>_<ULID> and the embedded folder-name segment must equal the Vault folder name. Regenerate with vault:scaffold or correct manually."
+    },
+    "manifest/duplicate-artifact-id": {
+      "severity": "blocking",
+      "fixAction": "artifactId is already used by another vault in src/vaults/*/manifest.json. Generate a new ULID segment to make it unique."
+    },
+    "manifest-binding/duplicate-binding": {
+      "severity": "blocking",
+      "fixAction": "Remove duplicate match.bindings entries with the same runtime target. Merge any reference tokenAddresses or vaultAddresses into one binding entry."
+    },
+    "manifest-binding/zero-factory-address": {
+      "severity": "blocking",
+      "fixAction": "Omit factoryAddress for no-factory mode and provide exactly one non-zero vaultAddresses entry or one or more tokenAddresses, or replace it with the real deployed factory contract address for factory mode."
+    },
+    "manifest-binding/placeholder-address": {
+      "severity": "blocking",
+      "fixAction": "Replace the reserved template placeholder with the real reviewed deployment address before packaging or Workbench publish."
+    },
+    "manifest-binding/mixed-binding-target": {
+      "severity": "blocking",
+      "fixAction": "Use factoryAddress for factory-scoped UI, or omit factoryAddress for Vault/token-scoped no-factory UI. Do not include factoryAddress and vaultAddresses in one binding."
+    },
+    "manifest-binding/missing-test-token": {
+      "severity": "blocking",
+      "fixAction": "Add at least one real deployed ERC20 token address under any match.bindings[] entry's tokenAddresses. This manifest token is required for Workbench/vault:e2e test coverage; local --token overrides do not satisfy vault:check."
+    },
+    "risk-status/missing-host-risk-state": {
+      "severity": "blocking",
+      "fixAction": "Read riskLevel from readTaxVaultHostContext(context.host).vaultInfo or .taxInfo.vaultInfo, display it prominently, and show a warning/danger message when the host risk level is unavailable."
+    },
+    "risk-status/manual-low-risk-label": {
+      "severity": "blocking",
+      "fixAction": "Remove hardcoded or unconditional Low risk / 低风险 copy. Low-risk labels may appear only in the host-derived riskLevel === 1 render branch."
+    },
+    "risk-status/not-prominent-placement": {
+      "severity": "blocking",
+      "fixAction": "Move the host-derived risk status within the first three visible Vault-specific business rows/blocks and before any preview, hero, banner, showcase, media, chart, or large visual block."
+    },
+    "contract-abi/human-readable-requires-parse-abi": {
+      "severity": "blocking",
+      "fixAction": "Import parseAbi from viem and wrap human-readable ABI signature arrays with parseAbi([...]), or replace them with full object ABI fragments."
+    },
+    "contract-abi/multiple-outputs-require-tuple-read": {
+      "severity": "blocking",
+      "fixAction": "For ABI methods with multiple return values, type sdk.readContract as a tuple/array result and map indexes into object-shaped UI state after the read. Do not type multi-output reads as an object."
+    },
+    "manifest-binding/missing-binding-target": {
+      "severity": "blocking",
+      "fixAction": "Add either a non-zero factoryAddress or exactly one non-zero vaultAddresses entry to the binding."
+    },
+    "manifest/ca-policy-not-in-manifest": {
+      "severity": "blocking",
+      "fixAction": "Remove global tokenAddresses, restrictTokenAddresses, and caPolicy fields. If a reference token CA list is needed, declare it only as match.bindings[].tokenAddresses."
+    },
+    "manifest/type-field-binding": {
+      "severity": "blocking",
+      "fixAction": "Remove vaultType or vaultTypes from the manifest match block. Registry binding intent must use match.bindings chain/factory or chain/Vault targets only."
+    },
+    "manifest/invalid-folder-name": {
+      "severity": "blocking",
+      "fixAction": "Rename the Vault folder to 3-64 characters of lowercase kebab-case matching /^[a-z0-9]+(-[a-z0-9]+)*$/. No spaces, underscores, uppercase, leading/trailing hyphens, or nested folders."
+    },
+    "manifest/invalid-external-contract": {
+      "severity": "blocking",
+      "fixAction": "Each match.bindings[].externalContracts entry must include only address and label. Use it only for fixed non-token/non-Vault/non-factory contract targets."
+    },
+    "manifest/endpoint-missing-required-field": {
+      "severity": "blocking",
+      "fixAction": "manifest.endpoints must be either one absolute HTTPS URL string without credentials or a non-empty array of those strings. Fix or remove the invalid endpoint declaration."
+    },
+    "package/extra-files": {
+      "severity": "blocking",
+      "fixAction": "Remove all files and folders from src/vaults/{folder-name} that are not Component.tsx, manifest.json, VaultABI.ts, or i18n.json."
+    },
+    "package/missing-files": {
+      "severity": "blocking",
+      "fixAction": "Add the missing required files. All four are required: Component.tsx, manifest.json, VaultABI.ts, and i18n.json."
+    },
+    "import/forbidden-relative": {
+      "severity": "blocking",
+      "fixAction": "Remove the local relative import. Only ./VaultABI is allowed. Replace with @/src/sdk or @/src/ui for shared surfaces."
+    },
+    "import/dynamic-import": {
+      "severity": "blocking",
+      "fixAction": "Remove dynamic import(). Only static imports are allowed inside Vault source."
+    },
+    "import/forbidden-package": {
+      "severity": "blocking",
+      "fixAction": "Remove the forbidden dependency. Allowed package prefixes: react, viem, decimal.js, lucide-react. Shared runtime imports must be exactly @/src/sdk or @/src/ui, plus ./VaultABI as the only local relative import."
+    },
+    "import/external-sdk-package": {
+      "severity": "blocking",
+      "fixAction": "Remove the extra SDK package. Vault source may use only exact imports from the shared @/src/sdk and @/src/ui runtime surfaces."
+    },
+    "security/direct-wallet-access": {
+      "severity": "blocking",
+      "fixAction": "Remove window.ethereum, window.solana, web3/currentProvider, EIP-6963 provider discovery, viem wallet-client/account signing utilities, and raw provider request/send/signing/transaction methods. Use sdk.wallet, sdk.writeContract, and sdk.simulateContract from @/src/sdk."
+    },
+    "security/eval": {
+      "severity": "blocking",
+      "fixAction": "Remove eval(), string-based timer callbacks, Function constructor, and constructor-constructor escapes. Runtime code execution is not allowed inside Vault source."
+    },
+    "security/iframe-or-script-injection": {
+      "severity": "blocking",
+      "fixAction": "Remove raw iframe elements and script injection. If a display-only TradingView, DexScreener, or CoinGecko Terminal chart is unavoidable, use manifest.externalFrames plus ReviewedFrame with a static src after review."
+    },
+    "svg-policy/unsafe-inline-svg": {
+      "severity": "blocking",
+      "fixAction": "Prefer CSS/HTML card shapes or lucide-react icons. If inline SVG JSX is necessary, keep it to static pure graphic nodes with only local fragment refs such as url(#gradient); remove scripts, event attributes, foreignObject, image, use, external URLs, style url()/@import, and spread attributes."
+    },
+    "frame-policy/invalid-frames": {
+      "severity": "blocking",
+      "fixAction": "Set manifest.externalFrames to a non-empty array of reviewed frame declarations, or remove it."
+    },
+    "frame-policy/invalid-frame-declaration": {
+      "severity": "blocking",
+      "fixAction": "Each manifest.externalFrames entry must include only id, provider, src, and title. src must be a complete static HTTPS provider URL with a fixed query string."
+    },
+    "frame-policy/unsupported-provider": {
+      "severity": "blocking",
+      "fixAction": "Use provider tradingview, dexscreener, or coingecko-terminal only."
+    },
+    "frame-policy/unsupported-origin": {
+      "severity": "blocking",
+      "fixAction": "Use only the exact reviewed provider origins for TradingView, DexScreener, or CoinGecko Terminal."
+    },
+    "frame-policy/dynamic-frame-src": {
+      "severity": "blocking",
+      "fixAction": "Pass a complete static string literal src to ReviewedFrame. Do not compose provider, path, or query params from runtime data."
+    },
+    "frame-policy/undeclared-frame-src": {
+      "severity": "blocking",
+      "fixAction": "Declare the exact ReviewedFrame src in manifest.externalFrames with the same frameId and provider, or remove the frame."
+    },
+    "frame-policy/too-many-reviewed-frames": {
+      "severity": "blocking",
+      "fixAction": "Keep at most one manifest.externalFrames entry and one ReviewedFrame usage per Vault UI."
+    },
+    "manual-review/external-frame": {
+      "severity": "warning",
+      "fixAction": "The external frame requires Flap review before production publish. Confirm the frame is display-only and cannot affect quotes, risk, settlement, or transactions."
+    },
+    "security/undeclared-url": {
+      "severity": "blocking",
+      "fixAction": "Declare data fetch URLs in manifest.endpoints, declare the reviewed display-only chart frame in manifest.externalFrames, or remove the URL and use sdk.readContract or sdk.readOracle instead."
+    },
+    "security/host-relative-fetch": {
+      "severity": "blocking",
+      "fixAction": "Remove fetch('/api/...') and all host-relative calls. They can accidentally target private Flap app routes. Use sdk.readOracle for oracle data or declare a full HTTPS endpoint in manifest.endpoints."
+    },
+    "security/non-https-resource": {
+      "severity": "blocking",
+      "fixAction": "Remove non-HTTPS, credentialed, IPFS, Arweave, WebSocket, browser-global, browser-storage, browser-navigation, browser-worker, browser-permission, or embedded data URL resources. Only declared credential-free HTTPS endpoints are allowed."
+    },
+    "security/hardcoded-address": {
+      "severity": "blocking",
+      "fixAction": "Replace hardcoded EVM addresses with runtime context values: context.vaultAddress, context.tokenAddress, context.factoryAddress, or other context fields."
+    },
+    "security/remote-media": {
+      "severity": "blocking",
+      "fixAction": "Remove remote image URLs from Vault source. Token media must come from context.tokenImageUrl, which the host/preview shell loads from Flap-controlled metadata."
+    },
+    "security/unapproved-navigation": {
+      "severity": "blocking",
+      "fixAction": "Remove the off-site navigation. Only current-chain explorer links are allowed directly from component source; reviewed metadata/oracle exceptions must be allowlisted outside the public package."
+    },
+    "contract/missing-label": {
+      "severity": "blocking",
+      "fixAction": "Add a human-readable contract label such as vault, token, or nft so review and static checks can classify the target."
+    },
+    "contract/disallowed-label": {
+      "severity": "blocking",
+      "fixAction": "Limit contract labels to vault/token/nft-related targets. Do not call routers, bridges, aggregators, or unrelated app contracts from a Vault package."
+    },
+    "contract/disallowed-address-source": {
+      "severity": "blocking",
+      "fixAction": "Keep contract targets on context.vaultAddress, context.tokenAddress, context.factoryAddress, token/NFT-related runtime addresses, or declared externalContracts only."
+    },
+    "contract/undeclared-address": {
+      "severity": "blocking",
+      "fixAction": "Declare intentional fixed non-token/non-Vault/non-factory contract targets under match.bindings[].externalContracts, or replace the target with a runtime context address."
+    },
+    "i18n/missing-locale": {
+      "severity": "blocking",
+      "fixAction": "Add the missing locale to i18n.json. All locales declared in manifest.i18n must have a corresponding object in i18n.json."
+    },
+    "i18n/missing-key": {
+      "severity": "blocking",
+      "fixAction": "Add the missing i18n key to the locale in i18n.json. All keys must be present in every locale declared by manifest.i18n."
+    },
+    "i18n/hardcoded-visible-copy": {
+      "severity": "blocking",
+      "fixAction": "Remove hardcoded user-facing copy from Component.tsx. Put locale text, countdown units, preview fallback names, labels, notices, and button text in i18n.json and render them with t(...) or i18n.t(...)."
+    },
+    "abi/erc20-in-vault-abi": {
+      "severity": "blocking",
+      "fixAction": "Remove standard ERC20 ABI fragments from VaultABI.ts and replace with erc20Abi or standardErc20Abi imported from @/src/sdk."
+    },
+    "manual-review/action-stage-gating": {
+      "severity": "blocking",
+      "fixAction": "Add explicit marketPhase and isActionAvailableForPhase usage. Gate write actions by internal-market or dex-listed stage. Show unavailable buttons with clear copy instead of hiding them."
+    },
+    "manual-review/declared-endpoint": {
+      "severity": "warning",
+      "fixAction": "The declared endpoint requires Flap review before production publish. Ensure the endpoint is truly necessary. Declaration does not guarantee approval."
+    },
+    "manual-review/oracle-usage": {
+      "severity": "blocking",
+      "fixAction": "Provision the oracle id through built-in runtime defaults or FLAP_RUNTIME_ORACLE_REGISTRY before packaging, or remove sdk.readOracle usage. Do not add oracle config to manifest.json. Workbench must display review.oracles[] with endpoint and params details for human review."
+    }
+  },
+  "requiredInputs": {
+    "description": "All inputs an agent must collect before generating a new Vault UI. See docs/agent-intake-template.md for the structured Q&A conversation guide.",
+    "fields": {
+      "folderName": {
+        "type": "string",
+        "required": true,
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "minLength": 3,
+        "maxLength": 64,
+        "description": "Vault source folder and local preview route. Lowercase kebab-case only. Example: my-vault."
+      },
+      "name": {
+        "type": "string",
+        "required": true,
+        "description": "Human-readable UI name shown in the Flap Artifact Workbench. Example: My Vault UI."
+      },
+      "bindings": {
+        "type": "array",
+        "required": true,
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["chainId"],
+          "properties": {
+            "chainId": { "type": "integer", "description": "EVM chain ID. Example: 56 for BNB Chain mainnet, 97 for testnet." },
+            "factoryAddress": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$", "description": "Non-zero, non-placeholder factory contract address on this chain for factory-scoped UI." },
+            "vaultAddresses": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }, "description": "Vault address list for this binding. If provided without factoryAddress, it must contain exactly one non-zero, non-placeholder address." },
+            "tokenAddresses": { "type": "array", "items": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" }, "description": "Binding-scoped token CA list. Every manifest must include at least one token address under a binding for Workbench/vault:e2e testing. In no-factory mode this may be the binding target and may contain multiple non-zero, non-placeholder token addresses." }
+          }
+        },
+        "description": "Explicit binding targets. Use chainId + factoryAddress for factory-scoped UI, chainId + exactly one vaultAddresses entry for Vault-scoped no-factory UI, or chainId + tokenAddresses for token-scoped no-factory UI. At least one binding must include tokenAddresses for Workbench/vault:e2e testing."
+      },
+      "vaultAddresses": {
+        "type": "array",
+        "items": { "type": "string", "pattern": "^0x[0-9a-fA-F]{40}$" },
+        "required": false,
+        "description": "Vault address list. In manifest.json, vaultAddresses is nested inside each match.bindings entry. It is required with exactly one address when factoryAddress is omitted."
+      },
+      "locales": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 2, "enum": ["en", "zh"] },
+        "required": true,
+        "minItems": 1,
+        "description": "Supported locale list. Each locale must be at least two characters. vault:check validates exactly these locales. Example: [en, zh] or [zh]."
+      },
+      "vaultAbi": {
+        "type": "array",
+        "required": true,
+        "description": "Minimal Vault ABI fragments for the component. Exclude standard ERC20; use erc20Abi from @/src/sdk for balanceOf, allowance, approve, decimals, symbol, transfer, transferFrom. Methods with multiple return values must be read as tuple arrays in Component.tsx and mapped into object UI state after the read."
+      },
+      "actionAvailabilityStage": {
+        "type": "string",
+        "required": true,
+        "enum": ["internal-market", "dex-listed", "both", "read-only"],
+        "description": "When component write actions are available relative to the token's market phase. Must be decided before implementing Component.tsx."
+      },
+      "uiWorkflow": {
+        "type": "object",
+        "required": true,
+        "properties": {
+          "primaryReads": { "type": "array", "items": { "type": "string" }, "description": "Vault and token reads the UI displays." },
+          "primaryWrites": { "type": "array", "items": { "type": "string" }, "description": "Write methods the user can invoke." },
+          "approvalSpender": { "type": "string", "description": "Spender address for ERC20 approve. Usually context.vaultAddress." },
+          "nativeValue": { "type": "string", "description": "Which write sends native token and how the amount is computed. Omit if none." },
+          "refetchPoints": { "type": "array", "items": { "type": "string" }, "description": "Events after which data should reload. Example: after approve, after deposit." },
+          "emptyStates": { "type": "array", "items": { "type": "string" }, "description": "States the UI must handle explicitly. Example: no wallet, no position, paused." },
+          "riskPosture": { "type": "string", "enum": ["verified", "review-required", "unverified", "high-risk"], "description": "How this Vault should be presented to users." }
+        },
+        "description": "Full workflow decisions. All sub-fields must be answered before implementation begins."
+      },
+      "previewAddresses": {
+        "type": "object",
+        "required": false,
+        "properties": {
+          "chainId": { "type": "integer" },
+          "tokenAddress": { "type": "string" },
+          "vaultAddress": { "type": "string" },
+          "factoryAddress": { "type": "string" }
+        },
+        "description": "Real addresses for local preview. Recommended. Not packaged into the source zip."
+      },
+      "externalFrames": {
+        "type": "array",
+        "required": false,
+        "maxItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["id", "provider", "src", "title", "purpose"],
+          "properties": {
+            "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+            "provider": { "type": "string", "enum": ["tradingview", "dexscreener", "coingecko-terminal"] },
+            "src": { "type": "string", "pattern": "^https://[^#?]+\\?.+$" },
+            "title": { "type": "string", "minLength": 2 },
+            "purpose": { "type": "string", "description": "Why the display-only frame is needed instead of SDK/on-chain/oracle data." }
+          }
+        },
+        "description": "Optional reviewed display-only chart embeds. Each src must be the complete static provider URL with fixed query params."
+      }
+    }
+  },
+  "doneReport": {
+    "description": "Structured handoff summary agents must produce after vault:verify-package succeeds. Present to the user before closing the task.",
+    "format": "structured-summary",
+    "formatDefinition": "Markdown with stable top-level labels in this order: Summary, Package, Validation, Preview, Open Items. Use short key: value lines under each label. Do not emit raw JSON unless the user asks for machine-only output.",
+    "fields": [
+      { "name": "folderName", "description": "Vault folder name used as source directory and preview route." },
+      { "name": "artifactId", "description": "Full artifactId from manifest.json." },
+      { "name": "sourcePackagePath", "description": "Relative path to the generated zip, from vault:package output sourcePackagePath field." },
+      { "name": "sha256", "description": "SHA-256 of the generated zip, from vault:package output." },
+      { "name": "e2eReportPath", "description": "Relative path to the generated E2E report, from vault:e2e output reportPath field." },
+      { "name": "e2eSummary", "description": "E2E chainId, tokenAddress, viewport count, phase list, and layout blocking count from the passing E2E report." },
+      { "name": "runtimePackageGitHead", "description": "npm latest @flapsdk/vault-runtime gitHead recorded by the source package marker." },
+      { "name": "checkSummary", "description": "blocking and warning counts from the final vault:check run." },
+      { "name": "previewUrl", "description": "Local preview URL: http://localhost:3000/{folder-name}." },
+      { "name": "actionAvailabilityStage", "description": "Stage decision made for this Vault: internal-market, dex-listed, both, or read-only." },
+      { "name": "selectedPatterns", "description": "One or more pattern names from docs/ui-pattern-snippets.md coverage matrix." },
+      { "name": "locales", "description": "Locales declared in manifest.i18n and validated by vault:check." },
+      { "name": "openItems", "description": "Unresolved assumptions, missing contract inputs, oracle IDs pending Flap provisioning, endpoint declarations pending Flap review, or external frame declarations pending Flap review." }
+    ],
+    "openItemsSources": [
+      "Any vault:check issue with ruleId manual-review/oracle-usage; include the oracle id and expected response assumption.",
+      "Any vault:check warning with ruleId manual-review/external-endpoint; include each endpoint URL, purpose, and why SDK/on-chain reads are insufficient.",
+      "Any vault:check warning with ruleId manual-review/external-frame; include the frame id, provider, src, and why SDK/on-chain/oracle reads are insufficient.",
+      "Any skipped preview requirement, especially marketPhase=internal-market, marketPhase=dex-listed, or wrong-network state for write-capable flows.",
+      "Any missing contract input, unresolved ABI assumption, missing preview address, or user-confirmation dependency.",
+      "Any Workbench review dependency outside this template, including endpoint approval, external frame approval, oracle provisioning, registry binding, or runtime publish approval."
+    ],
+    "rule": "Agents must produce this report after vault:verify-package succeeds. If openItems is non-empty, list each item explicitly so the user knows what still requires Flap review or manual input. If openItems is empty, state openItems: none."
+  },
+  "workflow": [
+    {
+      "step": "read-entry-docs",
+      "description": "Read agent-contract.json, the tool-specific entry point, docs/ai-agent.md, docs/agent-entrypoints.md, docs/ui-pattern-snippets.md, and the generator skill before editing."
+    },
+    {
+      "step": "create-source-package",
+      "description": "Use scaffold-first or manifest-first. Scaffold-first runs yarn vault:scaffold {folder-name} ...; manifest-first writes the four Vault files, then runs yarn vault:register {folder-name}."
+    },
+    {
+      "step": "implement-vault-ui",
+      "description": "Select a pattern from docs/ui-pattern-snippets.md, then edit only Component.tsx, manifest.json, VaultABI.ts, and i18n.json inside src/vaults/{folder-name}."
+    },
+    {
+      "step": "preview-local-route",
+      "description": "Run yarn dev and open /{folder-name}. If it 404s, run yarn vault:check {folder-name} and fix preview-registration/missing-vault-module."
+    },
+    {
+      "step": "validate-and-package",
+      "description": "Run yarn vault:check {folder-name}; fix all blocking issues; run yarn vault:e2e {folder-name}; then run yarn vault:package {folder-name} and yarn vault:verify-package dist/{folder-name}.zip."
+    }
+  ],
+  "sourcePackage": {
+    "requiredMarkerFile": "flap-vault-package.json",
+    "requiredE2EReportFile": "qa/e2e-report.json",
+    "packageKind": "flap-vault-ui-source-package",
+    "formatVersion": 4,
+    "generatedBy": "yarn vault:package",
+    "verifyCommand": "yarn vault:verify-package dist/{folder-name}.zip",
+    "acceptanceRule": "Flap Artifact Workbench should reject manually assembled zips, zips missing the marker, zips missing qa/e2e-report.json, failed or stale E2E proofs, zips with duplicate entries, zips with mismatched hashes, unexpected entries, missing runtimePackageGitHead provenance, and zips with an unsupported package kind or format version.",
+    "markerSchema": {
+      "kind": "flap-vault-ui-source-package",
+      "formatVersion": 4,
+      "generatedBy": "yarn vault:package",
+      "generator": "flap-vault-ui-template",
+      "artifactId": "vaultui_<folder-name>_<26-char ULID>",
+      "folderName": "<folder-name>",
+      "sourcePackage": "src/vaults/<folder-name>",
+      "packagedAt": "ISO-8601 timestamp",
+      "check": {
+        "passed": true,
+        "summary": { "blocking": 0, "warning": 0, "info": 0 }
+      },
+      "e2e": {
+        "passed": true,
+        "reportFile": "qa/e2e-report.json",
+        "sourceSha256": "<source-sha256>",
+        "manifestSha256": "<manifest-sha256>",
+        "chainId": 97,
+        "tokenAddress": "0x...",
+        "tokenPolicy": "testnet",
+        "viewportCount": 3,
+        "phaseChecks": ["default", "internal-market", "dex-listed"],
+        "layoutCheckSummary": {
+          "horizontalOverflow": 0,
+          "textOverflow": 0,
+          "controlCovered": 0,
+          "controlOverlap": 0,
+          "riskStatus": 0,
+          "wrongNetworkState": 0
+        }
+      },
+      "requiredSourceFiles": [
+        "src/vaults/<folder-name>/Component.tsx",
+        "src/vaults/<folder-name>/manifest.json",
+        "src/vaults/<folder-name>/VaultABI.ts",
+        "src/vaults/<folder-name>/i18n.json"
+      ],
+      "fileSha256": {
+        "src/vaults/<folder-name>/Component.tsx": "<sha256>",
+        "src/vaults/<folder-name>/manifest.json": "<sha256>",
+        "src/vaults/<folder-name>/VaultABI.ts": "<sha256>",
+        "src/vaults/<folder-name>/i18n.json": "<sha256>",
+        "schemas/manifest.schema.json": "<sha256>",
+        "qa/e2e-report.json": "<sha256>"
+      }
+    }
+  },
+  "e2ePolicy": {
+    "v1": "yarn vault:e2e is a deterministic Playwright gate for DOM rendering, responsive layout, phase states, wrong-network states, and source-hash-bound proof. It must not depend on AI image judgment.",
+    "localInstall": "First-time local and Windows environments may need yarn playwright install chromium before vault:e2e can launch Chromium. Missing-browser failures must be emitted as machine-readable JSON.",
+    "writeUiOrigin": "A local tx hash, wallet trace, or report can prove that a transaction exists and targets the expected token/Vault, but it cannot cryptographically prove that the transaction was initiated by the developer's local UI. Strong write-UI origin assurance requires a platform-controlled Playwright + wallet runner that replays the source package and verifies the tx by RPC."
+  },
+  "preview": {
+    "routePattern": "http://localhost:3000/{folder-name}",
+    "exampleRoute": "http://localhost:3000/example",
+    "runtimeParams": ["chainId", "factoryAddress", "tokenAddress", "vaultAddress", "taxInfo", "marketBps", "feeMode", "vaultType", "renderSurface", "marketPhase", "isListed", "status", "tokenStatusCode", "riskLevel", "vaultRiskLevel", "tokenImageUrl"]
+  },
+  "doneCriteria": [
+    "folder name is registered in src/vaults/index.ts",
+    "manifest.artifactId exists, matches vaultui_<folder-name>_<ULID>, and is unique",
+    "yarn vault:check {folder-name} reports zero blocking issues",
+    "yarn vault:e2e {folder-name} reports zero blocking issues and writes dist/e2e/{folder-name}/qa-report.json",
+    "yarn vault:package {folder-name} succeeds",
+    "yarn vault:verify-package dist/{folder-name}.zip succeeds",
+    "zip contains flap-vault-package.json generated by yarn vault:package with runtimePackageGitHead provenance, qa/e2e-report.json, and matching e2e summary metadata",
+    "preview route /{folder-name} resolves",
+    "stage-gated actions are previewed with marketPhase=internal-market and marketPhase=dex-listed",
+    "current contract risk status is displayed from host riskLevel, with a prominent missing-risk warning state",
+    "contract risk status appears within the first three visible Vault-specific business rows/blocks and before any preview, hero, banner, showcase, media, chart, or large visual block",
+    "no Low risk / 低风险 label or reassuring low-risk copy appears unless selected from host riskLevel === 1",
+    "write-capable flows preview a wrong-network state and render a switch-network path instead of sending writes on the wrong chain",
+    "Vault folder contains only the four allowed files",
+    "Component.tsx follows a public-safe pattern from docs/ui-pattern-snippets.md",
+    "action availability stage is decided and reflected in visible enabled/disabled states",
+    "all Component.tsx user-facing copy is in i18n.json, with no hardcoded locale text, countdown units, preview fallback names, labels, notices, or button text in Component.tsx",
+    "contract reads and writes use runtime context addresses"
+  ]
+}
