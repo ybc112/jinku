@@ -1,5 +1,6 @@
 {
   "en": {
+    "token.displayName": "GoldAge",
     "title": "GoldAge XAUT Vault",
     "subtitle": "Time is Gold. The vault tracks XAUT dividends, one-time staking access, time-weighted rewards, and defensive buyback status.",
     "risk.low": "Low risk",
@@ -25,7 +26,7 @@
     "labels.marketPhase": "Market phase",
     "labels.taxRate": "Buy / sell tax",
     "labels.realtimeRatio": "Realtime gold share",
-    "labels.goldAgeBalance": "$GoldAge balance",
+    "labels.goldAgeBalance": "GoldAge balance",
     "labels.claimedGold": "Claimed gold total",
     "labels.currentStake": "Current stake",
     "labels.currentWeight": "Current weight",
@@ -158,6 +159,7 @@
     "levels.3.benefit": "Top holder status"
   },
   "zh": {
+    "token.displayName": "黄金时代",
     "title": "黄金时代 XAUT 金库",
     "subtitle": "时间就是黄金。这里展示 XAUT 分红、一次性质押资格、时间权重收益和回购防守状态。",
     "risk.low": "低风险",
@@ -183,7 +185,7 @@
     "labels.marketPhase": "市场阶段",
     "labels.taxRate": "买卖税",
     "labels.realtimeRatio": "实时黄金比例",
-    "labels.goldAgeBalance": "$GoldAge 余额",
+    "labels.goldAgeBalance": "黄金时代余额",
     "labels.claimedGold": "累计已领黄金",
     "labels.currentStake": "当前质押量",
     "labels.currentWeight": "当前权重",

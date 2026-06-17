@@ -146,6 +146,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
   const sdk = useFlapSdk();
   const { context, i18n } = sdk;
   const t = i18n.t;
+  const tokenDisplayName = t("token.displayName");
   const host = readTaxVaultHostContext(context.host);
   const [snapshot, setSnapshot] = useState<VaultSnapshot | null>(null);
   const [stakeAmount, setStakeAmount] = useState("");
@@ -662,15 +663,15 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-            <Metric label={t("labels.goldAgeBalance")} value={formatTokenAmount(snapshot?.tokenBalance, tokenDecimals)} hint={context.tokenSymbol} tone="primary" />
+            <Metric label={t("labels.goldAgeBalance")} value={formatTokenAmount(snapshot?.tokenBalance, tokenDecimals)} hint={tokenDisplayName} tone="primary" />
             <Metric label={t("labels.claimedGold")} value={formatTokenAmount(snapshot?.cumulativeClaimedXaut, xautDecimals)} hint={t("units.gold")} tone="success" />
-            <Metric label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} hint={context.tokenSymbol} />
+            <Metric label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} hint={tokenDisplayName} />
             <Metric label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} hint={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} tone="warning" />
           </div>
           <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
             <DetailTile icon={<HandCoins className="h-4 w-4" />} label={t("labels.pendingStakingGold")} value={formatTokenAmount(snapshot?.pendingStakingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
             <DetailTile icon={<Gauge className="h-4 w-4" />} label={t("labels.compoundedGold")} value={formatTokenAmount(position.compoundedXaut, xautDecimals)} detail={t("hints.bookCompound")} tone="primary" />
-            <DetailTile label={t("labels.bookPrincipal")} value={formatTokenAmount(position.bookPrincipal, tokenDecimals)} detail={context.tokenSymbol} />
+            <DetailTile label={t("labels.bookPrincipal")} value={formatTokenAmount(position.bookPrincipal, tokenDecimals)} detail={tokenDisplayName} />
             <DetailTile label={t("labels.effectiveStake")} value={formatTokenAmount(position.effectiveAmount, tokenDecimals)} detail={t("hints.weightedStake")} />
           </div>
         </CardContent>
@@ -703,7 +704,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
               <DetailTile label={t("labels.myStakeShare")} value={formatPercentBps(userStakeShareBps)} detail={t("hints.effectiveShare")} tone="primary" />
               <DetailTile label={t("labels.myStakingDividend")} value={formatTokenAmount(snapshot?.pendingStakingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
               <DetailTile label={t("labels.estimatedApr")} value={formatPercentBps(snapshot?.estimatedStakingAprBps)} />
-              <DetailTile label={t("labels.totalStaked")} value={formatTokenAmount(snapshot?.totalOriginalStaked, tokenDecimals)} detail={context.tokenSymbol} />
+              <DetailTile label={t("labels.totalStaked")} value={formatTokenAmount(snapshot?.totalOriginalStaked, tokenDecimals)} detail={tokenDisplayName} />
               <DetailTile label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} detail={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} tone="warning" />
             </div>
           </CardContent>
@@ -794,7 +795,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
                     ))}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <DetailTile label={t("labels.minimumStake")} value={formatTokenAmount(snapshot?.minimumStakeAmount, tokenDecimals)} detail={context.tokenSymbol} />
+                    <DetailTile label={t("labels.minimumStake")} value={formatTokenAmount(snapshot?.minimumStakeAmount, tokenDecimals)} detail={tokenDisplayName} />
                     <DetailTile label={t("labels.allowance")} value={formatTokenAmount(snapshot?.allowance, tokenDecimals)} detail={stakeNeedsApproval ? t("states.approvalNeeded") : t("states.approvalReady")} tone={stakeNeedsApproval ? "warning" : "success"} />
                   </div>
                   {!stakeAmountValid && parsedStakeAmount > 0n ? <Alert tone="warning">{t("errors.stakeAmountTooSmall")}</Alert> : null}
@@ -809,7 +810,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
 
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-2">
-                    <DetailTile label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} detail={context.tokenSymbol} />
+                    <DetailTile label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} detail={tokenDisplayName} />
                     <DetailTile icon={<Timer className="h-4 w-4" />} label={t("labels.stakingDays")} value={position.startedAt > 0n ? String(Math.floor((Math.floor(now / 1000) - Number(position.startedAt)) / 86400)) : "0"} detail={t("units.days")} />
                     <DetailTile label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} tone="warning" />
                     <DetailTile label={t("labels.nextWeightCountdown")} value={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} />
@@ -839,7 +840,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
             <DetailTile label={t("labels.defensePool")} value={formatTokenAmount(snapshot?.buybackPoolAvailable, 18)} detail={t("units.reserveAsset")} tone="warning" />
             <DetailTile label={t("labels.lastBuyback")} value={lastBuybackSummary} />
             <DetailTile label={t("labels.buybackCount")} value={snapshot?.buybackCount?.toString() ?? "-"} />
-            <DetailTile label={t("labels.totalBuybackTokens")} value={formatTokenAmount(snapshot?.totalBuybackStakeTokens, tokenDecimals)} detail={context.tokenSymbol} />
+            <DetailTile label={t("labels.totalBuybackTokens")} value={formatTokenAmount(snapshot?.totalBuybackStakeTokens, tokenDecimals)} detail={tokenDisplayName} />
             <DetailTile label={t("labels.currentTrigger")} value={snapshot?.currentDefenseTriggered ? t("states.yes") : t("states.no")} tone={snapshot?.currentDefenseTriggered ? "warning" : "success"} />
           </CardContent>
         </Card>
@@ -853,7 +854,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
             <DetailTile label={t("labels.totalGoldDividend")} value={formatTokenAmount((snapshot?.totalRealtimeXautDeposited ?? 0n) + (snapshot?.totalStakingXautDeposited ?? 0n), xautDecimals)} detail={t("units.gold")} tone="success" />
             <DetailTile label={t("labels.stakingPool")} value={formatTokenAmount(snapshot?.stakingPoolXaut, xautDecimals)} detail={t("units.gold")} />
             <DetailTile label={t("labels.realtimePool")} value={formatTokenAmount(snapshot?.realtimePoolXaut, xautDecimals)} detail={t("units.gold")} />
-            <DetailTile icon={<Flame className="h-4 w-4" />} label={t("labels.totalBurned")} value={formatTokenAmount(snapshot?.totalBurnedStakeTokens, tokenDecimals)} detail={context.tokenSymbol} tone="warning" />
+            <DetailTile icon={<Flame className="h-4 w-4" />} label={t("labels.totalBurned")} value={formatTokenAmount(snapshot?.totalBurnedStakeTokens, tokenDecimals)} detail={tokenDisplayName} tone="warning" />
           </CardContent>
         </Card>
 
@@ -866,7 +867,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
             <DetailTile label={t("labels.holdingLevel")} value={holdingLevelTitle(holdingLevel, t)} detail={holdingLevelDetail(holdingLevel, t)} tone="primary" />
             <DetailTile label={t("labels.levelBenefits")} value={holdingLevelBenefit(holdingLevel, t)} />
             <DetailTile label={t("labels.vault")} value={<AddressLink address={context.vaultAddress} explorerBaseUrl={context.explorerBaseUrl} />} tone="muted" />
-            <DetailTile label={t("labels.token")} value={<AddressLink address={context.tokenAddress} explorerBaseUrl={context.explorerBaseUrl} label={context.tokenSymbol} />} tone="muted" />
+            <DetailTile label={t("labels.token")} value={<AddressLink address={context.tokenAddress} explorerBaseUrl={context.explorerBaseUrl} label={tokenDisplayName} />} tone="muted" />
           </CardContent>
         </Card>
       </div>
