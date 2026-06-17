@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { BadgeCheck, Coins, Flame, Gauge, HandCoins, LockKeyhole, RefreshCcw, ShieldCheck, Timer, Unlock, Wallet } from "lucide-react";
+import { BadgeCheck, Flame, Gauge, HandCoins, LockKeyhole, RefreshCcw, ShieldCheck, Timer, Wallet } from "lucide-react";
 import type { ActionAvailabilityStage, Address, VaultComponentProps } from "@/src/sdk";
 import {
   erc20Abi,
@@ -170,12 +170,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
               ? t("risk.unverified")
               : t("risk.missing");
   const riskTone = riskLevel === null || riskLevel === 0 || riskLevel >= 4 ? "danger" : riskLevel >= 3 ? "warning" : "success";
-  const marketPhaseLabel =
-    marketPhase === "internal-market"
-      ? t("phase.internal")
-      : marketPhase === "dex-listed"
-        ? t("phase.dex")
-        : t("phase.unknown");
   const txErrorMessages = useMemo(
     () => ({
       userRejected: t("errors.userRejected"),
@@ -647,55 +641,13 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
 
   return (
     <div className="w-full space-y-4">
-      <Card className="overflow-hidden rounded-[18px] border-white/10 bg-gradient-to-b from-[#101721] to-[#080b10]">
-        <CardHeader className="gap-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <Coins className="h-5 w-5 text-[#f0b90b]" />
-                <CardTitle>{t("title")}</CardTitle>
-              </div>
-              <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-[#9facbf]">{t("subtitle")}</p>
-            </div>
-            <div className="flex flex-wrap justify-end gap-2">
-              <StatusBadge tone={riskTone}>{riskLabel}</StatusBadge>
-              <StatusBadge tone={writesAvailable ? "success" : "warning"}>{marketPhaseLabel}</StatusBadge>
-              <StatusBadge tone={snapshot?.currentDefenseTriggered ? "warning" : "neutral"}>
-                {snapshot?.currentDefenseTriggered ? t("states.defenseTriggered") : t("states.defenseStandby")}
-              </StatusBadge>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {riskLevel === null ? <Alert tone="danger">{t("notices.riskMissing")}</Alert> : null}
-          {actionBlockedReason ? <Alert tone="warning">{actionBlockedReason}</Alert> : null}
-          {error ? <Alert tone="danger">{error}</Alert> : null}
-
-          <div className="grid gap-3 lg:grid-cols-[1.18fr_0.82fr]">
-            <div className="rounded-[14px] border border-white/10 bg-black/25 p-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <StatusBadge tone="neutral">{t("badges.tax")}</StatusBadge>
-                <StatusBadge tone="success">{t("badges.xaut")}</StatusBadge>
-                <StatusBadge tone="warning">{t("badges.buyback")}</StatusBadge>
-              </div>
-              <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto_1fr]">
-                <FlowStep title={t("flow.tax")} detail={formatPercentBps(snapshot?.taxRateBps)} />
-                <FlowArrow />
-                <FlowStep title={t("flow.gold")} detail={t("flow.goldDetail")} />
-                <FlowArrow />
-                <FlowStep title={t("flow.time")} detail={t("flow.timeDetail")} />
-              </div>
-              <p className="mt-4 text-sm font-medium leading-6 text-[#9facbf]">{t("mechanism.description")}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
-              <Metric label={t("labels.riskStatus")} value={riskLabel} tone={riskTone === "success" ? "success" : "warning"} />
-              <Metric label={t("labels.marketPhase")} value={marketPhaseLabel} hint={host.renderSurface} />
-              <Metric label={t("labels.taxRate")} value={formatPercentBps(snapshot?.taxRateBps)} hint={t("hints.buySellTax")} tone="primary" />
-              <Metric label={t("labels.realtimeRatio")} value={formatPercentBps(snapshot?.realtimeXautBps)} hint={t("hints.ofXautPool")} tone="success" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-wrap items-center gap-2 rounded-md border border-white/10 bg-black/20 px-3 py-2 text-xs font-medium text-[#9facbf]">
+        <span>{t("labels.auditStatus")}</span>
+        <StatusBadge tone={riskTone}>{riskLabel}</StatusBadge>
+      </div>
+      {riskLevel === null ? <Alert tone="danger">{t("notices.riskMissing")}</Alert> : null}
+      {actionBlockedReason ? <Alert tone="warning">{actionBlockedReason}</Alert> : null}
+      {error ? <Alert tone="danger">{error}</Alert> : null}
 
       <Card>
         <CardHeader className="flex-row items-start justify-between gap-3">
@@ -752,7 +704,7 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
               <DetailTile label={t("labels.myStakingDividend")} value={formatTokenAmount(snapshot?.pendingStakingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
               <DetailTile label={t("labels.estimatedApr")} value={formatPercentBps(snapshot?.estimatedStakingAprBps)} />
               <DetailTile label={t("labels.totalStaked")} value={formatTokenAmount(snapshot?.totalOriginalStaked, tokenDecimals)} detail={context.tokenSymbol} />
-              <DetailTile label={t("labels.staking24h")} value={formatTokenAmount(snapshot?.stakingXautLast24h, xautDecimals)} detail={t("units.gold")} />
+              <DetailTile label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} detail={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} tone="warning" />
             </div>
           </CardContent>
         </Card>
@@ -856,7 +808,10 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
                 </div>
 
                 <div className="space-y-3">
+                  <DetailTile label={t("labels.currentStake")} value={formatTokenAmount(currentStakeAmount, tokenDecimals)} detail={context.tokenSymbol} />
                   <DetailTile icon={<Timer className="h-4 w-4" />} label={t("labels.stakingDays")} value={position.startedAt > 0n ? String(Math.floor((Math.floor(now / 1000) - Number(position.startedAt)) / 86400)) : "0"} detail={t("units.days")} />
+                  <DetailTile label={t("labels.currentWeight")} value={formatWeight(currentWeightBps, t)} tone="warning" />
+                  <DetailTile label={t("labels.nextWeightCountdown")} value={secondsToNextWeight > 0 ? formatDuration(secondsToNextWeight, t) : t("states.maxWeight")} />
                   <DetailTile icon={<LockKeyhole className="h-4 w-4" />} label={t("labels.noPenaltyCountdown")} value={formatDuration(secondsUntilNoPenalty, t)} detail={formatPercentBps(snapshot?.earlyUnlockPenaltyBps)} tone={secondsUntilNoPenalty > 0 ? "warning" : "success"} />
                   <TxButton
                     className="w-full"
@@ -913,23 +868,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
-}
-
-function FlowStep({ title, detail }: { title: string; detail: string }) {
-  return (
-    <div className="min-w-0 rounded-md border border-white/10 bg-white/[0.035] px-3 py-3 text-center">
-      <div className="truncate text-sm font-semibold text-white">{title}</div>
-      <div className="mt-1 truncate text-xs font-medium text-[#8d9caf]">{detail}</div>
-    </div>
-  );
-}
-
-function FlowArrow() {
-  return (
-    <div className="hidden min-h-16 place-items-center text-[#f0b90b] sm:grid" aria-hidden="true">
-      <Unlock className="h-4 w-4" />
     </div>
   );
 }
