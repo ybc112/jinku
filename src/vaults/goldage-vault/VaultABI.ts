@@ -48,7 +48,6 @@ export const vaultAbi = parseAbi([
   "function burnForStakePass()",
   "function burnForClaimVoucher()",
   "function stake(uint256 amount)",
-  "function claimRealtimeXaut() returns (uint256)",
   "function claimStakingDividend() returns (uint256)",
   "function unlock()",
 ]);
