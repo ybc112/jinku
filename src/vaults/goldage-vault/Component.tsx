@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { BadgeCheck, Flame, Gauge, HandCoins, LockKeyhole, RefreshCcw, ShieldCheck, Timer, Wallet } from "lucide-react";
+import { BadgeCheck, Flame, Gauge, HandCoins, LockKeyhole, RefreshCcw, Timer } from "lucide-react";
 import type { ActionAvailabilityStage, Address, VaultComponentProps } from "@/src/sdk";
 import {
   erc20Abi,
@@ -31,7 +31,7 @@ type PositionTuple = readonly [
   everStaked: boolean,
 ];
 
-type ActionKey = "stake-pass" | "claim-voucher" | "stake" | "claim-staking" | "claim-realtime" | "unlock";
+type ActionKey = "stake-pass" | "stake" | "claim-staking" | "unlock";
 
 interface PositionInfo {
   originalAmount: bigint;
@@ -219,13 +219,10 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
     nextSettlementAt > 0n ? Math.max(0, Number(nextSettlementAt) - Math.floor(now / 1000)) : 0;
   const canBurnStakePass = Boolean(snapshot && !snapshot.hasStakePass && !position.everStaked);
   const canStake = Boolean(snapshot?.hasStakePass && !position.active && !position.everStaked);
-  const canBurnClaimVoucher = Boolean(snapshot && !snapshot.hasClaimVoucherEver);
   const stakePassNeedsApproval = Boolean(snapshot && snapshot.allowance < snapshot.stakePassBurnAmount);
-  const claimVoucherNeedsApproval = Boolean(snapshot && snapshot.allowance < snapshot.claimVoucherBurnAmount);
   const stakeNeedsApproval = parsedStakeAmount > 0n && Boolean(snapshot && snapshot.allowance < parsedStakeAmount);
   const stakeAmountValid = snapshot ? parsedStakeAmount >= snapshot.minimumStakeAmount : false;
   const hasClaimableStaking = (snapshot?.pendingStakingXaut ?? 0n) > 0n;
-  const hasRealtimeClaimable = (snapshot?.realtimePendingXaut ?? 0n) > 0n;
   const actionBlockedReason = !context.userAddress
     ? t("states.connectWallet")
     : sdk.wallet.isWrongNetwork
@@ -234,7 +231,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
         ? t("states.actionUnavailable")
         : null;
   const actionDisabled = Boolean(actionBlockedReason || isTxBusy(txState));
-  const showUsedVoucherNotice = Boolean(snapshot?.hasClaimVoucherEver && (snapshot?.claimVouchers ?? 0n) === 0n);
   const lastBuybackSummary =
     snapshot && snapshot.lastBuybackAt > 0n
       ? t("buyback.lastBuybackDetail", undefined, {
@@ -492,36 +488,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
     });
   }
 
-  async function handleClaimVoucher() {
-    const reason = stageError();
-    if (reason) {
-      setError(reason);
-      return;
-    }
-    if (!snapshot || !canBurnClaimVoucher) {
-      setError(t("errors.voucherUnavailable"));
-      return;
-    }
-    await runAction("claim-voucher", async () => {
-      if (claimVoucherNeedsApproval) {
-        await approve(snapshot.claimVoucherBurnAmount);
-        return;
-      }
-      setTxState("simulating");
-      const simulation = await sdk.simulateContract({
-        contract: "vault",
-        address: context.vaultAddress,
-        abi: vaultAbi,
-        functionName: "burnForClaimVoucher",
-      });
-      setTxState("writing");
-      const hash = await sdk.writeContract(simulation.request);
-      setTxState("confirming");
-      await sdk.waitForTx(hash);
-      sdk.notify.success(t("messages.voucherSuccess"));
-    });
-  }
-
   async function handleStake() {
     const reason = stageError();
     if (reason) {
@@ -579,32 +545,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
         address: context.vaultAddress,
         abi: vaultAbi,
         functionName: "claimStakingDividend",
-      });
-      setTxState("writing");
-      const hash = await sdk.writeContract(simulation.request);
-      setTxState("confirming");
-      await sdk.waitForTx(hash);
-      sdk.notify.success(t("messages.claimSuccess"));
-    });
-  }
-
-  async function handleClaimRealtime() {
-    const reason = stageError();
-    if (reason) {
-      setError(reason);
-      return;
-    }
-    if (!hasRealtimeClaimable) {
-      setError(t("errors.noRealtimeClaim"));
-      return;
-    }
-    await runAction("claim-realtime", async () => {
-      setTxState("simulating");
-      const simulation = await sdk.simulateContract({
-        contract: "vault",
-        address: context.vaultAddress,
-        abi: vaultAbi,
-        functionName: "claimRealtimeXaut",
       });
       setTxState("writing");
       const hash = await sdk.writeContract(simulation.request);
@@ -685,9 +625,9 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
           <CardContent className="space-y-3">
             <div className="grid grid-cols-2 gap-2 sm:gap-3">
               <DetailTile label={t("labels.realtimePool")} value={formatTokenAmount(snapshot?.realtimePoolXaut, xautDecimals)} detail={t("units.gold")} />
-              <DetailTile label={t("labels.myRealtimeGold")} value={formatTokenAmount(snapshot?.realtimePendingXaut, xautDecimals)} detail={t("units.gold")} tone="success" />
+              <DetailTile label={t("labels.holderShare")} value={formatPercentBps(userHolderShareBps)} detail={t("hints.realtimeTracker")} tone="success" />
               <DetailTile label={t("labels.realtime24h")} value={formatTokenAmount(snapshot?.realtimeXautLast24h, xautDecimals)} detail={t("units.gold")} />
-              <DetailTile label={t("labels.holderShare")} value={formatPercentBps(userHolderShareBps)} detail={t("hints.holderShare")} />
+              <DetailTile label={t("labels.realtimeMode")} value={t("states.trackerOnly")} detail={t("hints.holderShare")} />
               <DetailTile label={t("labels.goldUsd")} value={formatTokenAmount(snapshot?.xautUsdPerGram, 18, 4)} detail={t("units.usdGram")} />
               <DetailTile label={t("labels.nextSettlement")} value={formatDuration(secondsToNextSettlement, t)} detail={formatDateTime(snapshot?.xautPriceUpdatedAt)} />
             </div>
@@ -739,16 +679,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
                 onClick={() => void handleStakePass()}
               />
               <ActionTile
-                icon={<ShieldCheck className="h-4 w-4" />}
-                title={t("actions.burnClaimVoucher")}
-                detail={formatTokenAmount(snapshot?.claimVoucherBurnAmount, tokenDecimals)}
-                hint={snapshot?.claimVouchers && snapshot.claimVouchers > 0n ? t("states.voucherReady") : showUsedVoucherNotice ? t("states.voucherUsed") : t("states.needsVoucher")}
-                buttonLabel={claimVoucherNeedsApproval ? t("actions.approve") : t("actions.burnClaimVoucher")}
-                state={activeActionState("claim-voucher")}
-                disabled={actionDisabled || !canBurnClaimVoucher}
-                onClick={() => void handleClaimVoucher()}
-              />
-              <ActionTile
                 icon={<HandCoins className="h-4 w-4" />}
                 title={t("actions.claimStaking")}
                 detail={formatTokenAmount(snapshot?.pendingStakingXaut, xautDecimals)}
@@ -757,16 +687,6 @@ export default function GoldAgeVault(_props: VaultComponentProps) {
                 state={activeActionState("claim-staking")}
                 disabled={actionDisabled || !snapshot?.claimVouchers || !hasClaimableStaking}
                 onClick={() => void handleClaimStaking()}
-              />
-              <ActionTile
-                icon={<Wallet className="h-4 w-4" />}
-                title={t("actions.claimRealtime")}
-                detail={formatTokenAmount(snapshot?.realtimePendingXaut, xautDecimals)}
-                hint={hasRealtimeClaimable ? t("states.claimable") : t("states.noClaimable")}
-                buttonLabel={t("actions.claimRealtime")}
-                state={activeActionState("claim-realtime")}
-                disabled={actionDisabled || !hasRealtimeClaimable}
-                onClick={() => void handleClaimRealtime()}
               />
             </div>
 
