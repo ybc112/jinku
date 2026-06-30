@@ -4,16 +4,19 @@
   "match": {
     "bindings": [
       {
-        "chainId": 97,
+        "chainId": 56,
+        "vaultAddresses": [
+          "0xBb279803467a5E6C2ae1B9959ac29A8d082D0Ea7"
+        ],
         "tokenAddresses": [
-          "0xfA8beb6f688904Ba7DAfb84195C7a8e502C67777"
+          "0x354399cFb90c932e3EA8fa34F2503d75BB677777"
         ]
       },
       {
-        "chainId": 97,
-        "factoryAddress": "0x77D02095E655ff1B2584B8320f69c326d1cf3B5D",
+        "chainId": 56,
+        "factoryAddress": "0x04f2393A519a0F3b9Ab0292EAF6Ed2745F72660b",
         "tokenAddresses": [
-          "0xfA8beb6f688904Ba7DAfb84195C7a8e502C67777"
+          "0x354399cFb90c932e3EA8fa34F2503d75BB677777"
         ]
       }
     ]
